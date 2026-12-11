@@ -3,21 +3,22 @@
 > **Status: Reference Lab Deployment Recipe (Validated on 2x DGX Sparks, Not Turnkey Yet)**
 > These scripts are validated on our 2x NVIDIA DGX Spark (GB10, `sm_121a`, ConnectX-7 RoCE v2) lab pair and parameterized for other clusters. Review hostnames, RoCE interface names, ports, and storage paths before running on your own hardware.
 
-This recipe deploys **stock non-abliterated `Mia-AiLab/GLM-5.3-Flash-EXL3-4bpw-TensorFold`** (1M context, native vision, TP=2) on port `:8898` with our **Patch `0017` Free-Ride Coalesced Top-K (`<288, 8>`)** kernel (`+12%` to `+38%` decode throughput, `12/12` quality parity, `0` Xids), paired with two ready-to-run drafter profiles:
+This recipe deploys **stock non-abliterated `Mia-AiLab/GLM-5.3-Flash-EXL3-4bpw-TensorFold`** (1M context, native vision, TP=2, **zero weight transcoding**) on port `:8898` with our **`M1e` Overdrive Stack** (`HEAD=q4` + `DENSE=q4` + Patch `0017` Free-Ride Coalesced Top-K `<288, 8>` `CoalMax`), delivering **`+41%` to `+80%` decode speedups** over stock `1104`, **`+17%` to `+24%` faster thinking prose than Mia's published 2x Spark `1104` pair**, **`12/12` golden parity**, **`90/100` `Tool-Eval Hard`** (`109` scenarios, only `3` safety warnings), and **`0` Xids**.
 
-1. **`profiles/glm53-dflash2-max.env` (Max Speed, Non-Commercial Research):** Uses optional `incoai/GLM-5.3-Flash-DFlash2` (`CC BY-NC-ND 4.0`, fetched directly by user from Hugging Face).
+Two ready-to-run drafter profiles are included:
+1. **`profiles/glm53-dflash2-max.env` (Flagship Overdrive, Non-Commercial Research):** Uses optional `incoai/GLM-5.3-Flash-DFlash2` (`CC BY-NC-ND 4.0`, fetched directly by user from Hugging Face).
 2. **`profiles/glm53-mtp-mit-clean.env` (Commercial-Clean MIT/Apache-2.0):** Uses only the base checkpoint's built-in Layer-45 `MTP` drafter (`DRAFTER=mtp`).
 
-## Measured Performance (`2x DGX Spark GB10`, 1M Context, `0` Xids)
+## Measured Performance (`2x DGX Spark GB10`, 1M Context, Vision ON, `0` Xids)
 
-| Profile | `code200` | `prose200` | `raft` | `json384` | `vision_png` | `C4` agg | `C8` agg | Cold Prefill (90K) | Suite D (12-prompt) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Stock `1104` (`DFlash2`) | 54.39 | 38.24 | 39.08 | 66.48 | 63.46 | 69.13 | 83.96 | 1374.0 | 12/12 PASS |
-| **Recipe `glm53-dflash2-max.env` (`Hybrid`)** | **67.12** (+23.4%) | **48.19** (+26.0%) | **53.88** (+37.9%) | **85.89** (+29.2%) | **81.62** (+28.6%) | **79.80** (+15.4%) | **94.05** (+12.0%) | **1375.4** | **12/12 PASS** |
-| Stock `1104` (`MTP`, MIT-Clean) | 45.93 | 34.96 | 38.09 | 57.33 | 46.99 | 54.94 | 68.00 | - | 12/12 PASS |
-| **Recipe `glm53-mtp-mit-clean.env` (`Hybrid`)** | **57.16** (+24.5%) | **44.44** (+27.1%) | **46.52** (+22.1%) | **63.77** (+11.2%) | **59.00** (+25.6%) | **65.34** (+18.9%) | **79.40** (+16.8%) | - | **12/12 PASS** |
-
-*(Optional `Coal4` max-concurrency tuning in `profiles/glm53-dflash2-max.env` reached `74.05` `code200` and `104.28` `C8` with `12/12` Suite D parity; `Hybrid` is default for highest all-around geomean and Anchor Row-0 `anchor_min=6` fidelity.)*
+| Profile | `code200` | `prose200` | `prose512` | `raft` | `json384` | `c1_prose_think` | `C4` agg | `C8` agg | Cold Prefill (90K) | Suite D | Tool-Eval Hard |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Stock `1104` (`L0`, `DFlash2`) | 54.39 | 38.24 | 33.47 | 39.08 | 66.48 | 37.68 *(Mia: 47.8)* | 69.13 | 83.96 | 1374.0 | 12/12 | 89 / 100 *(R2)* |
+| **`M1e` Flagship (`glm53-dflash2-max.env`)** | **87.85** (+61.5%) | **62.10** (+62.4%) | **48.85** (+46.0%) | **64.41** (+64.8%) | **97.84** (+47.2%) | **55.97** (+48.5%) | **102.87** (+48.8%) | **118.18** (+40.8%) | **1399.5** | **12/12** | **90 / 100** |
+| `M1d` Alt (`Coal3`, `anchor=4`) | **97.73** (+79.7%) | 59.15 (+54.7%) | 45.53 (+36.0%) | 64.37 (+64.7%) | 94.84 (+42.7%) | 55.57 (+47.5%) | 93.99 (+36.0%) | 117.82 (+40.3%) | **1403.4** | **12/12** | - |
+| `M2f` Optional (`EAQ-3.21 + Coal3`, `4.20M` KV) | 93.73 (+72.3%) | **68.37** (+78.8%) | 47.30 (+41.3%) | 63.27 (+61.9%) | 90.74 (+36.5%) | **59.43** (+57.7%) | 95.97 (+38.8%) | 115.54 (+37.6%) | 1400.2 | **12/12** | - |
+| Stock `1104` (`MTP`, MIT-Clean) | 45.93 | 34.96 | 34.15 | 38.09 | 57.33 | - | 54.94 | 68.00 | - | 12/12 | - |
+| `R2` `MTP` Baseline (`Hybrid`, `q8`) | 57.16 (+24.5%) | 44.44 (+27.1%) | 37.23 (+9.0%) | 46.52 (+22.1%) | 63.77 (+11.2%) | - | 65.34 (+18.9%) | 79.40 (+16.8%) | - | **12/12** | - |
 
 ## Quick Start (4 Steps)
 ```bash
