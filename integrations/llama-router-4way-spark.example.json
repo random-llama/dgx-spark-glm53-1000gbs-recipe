@@ -1,0 +1,62 @@
+{
+  "description": "Sanitized 4-way mutually exclusive Spark cluster routing profile for Llama Router (2x NVIDIA DGX Spark GB10).",
+  "mutual_exclusion_policy": "Exactly one Spark engine may occupy unified 2x128 GiB RAM at a time; router probes all 4 ports and binds active routes automatically.",
+  "engines": [
+    {
+      "id": "deepseek_beast_p17",
+      "port": 8897,
+      "topology": "TP=2",
+      "model": "DeepSeek-V4.1-Flash-1017-BeastLlama-P17",
+      "context_window": 1048576,
+      "role": "flagship_default"
+    },
+    {
+      "id": "glm53_1104_freeride",
+      "port": 8898,
+      "topology": "TP=2",
+      "model": "GLM-5.3-Flash",
+      "context_window": 1048576,
+      "role": "swap_in_4th_engine",
+      "notes": "Non-abliterated EXL3-4bpw + Patch 0017 Free-Ride Coal; strips historical reasoning_content and unsupported penalties; maps reasoning_effort max->xhigh, medium->high, minimal->low, off->none."
+    },
+    {
+      "id": "deepseek_eaq_v1",
+      "port": 8888,
+      "topology": "TP=2",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "context_window": 524288,
+      "role": "swap_in"
+    },
+    {
+      "id": "qwen4_cyberfrost_dp2",
+      "port": 8000,
+      "topology": "2x_DP_TP=1",
+      "model": "Qwen4-35B-A3B",
+      "context_window": 524288,
+      "role": "swap_in_high_concurrency"
+    }
+  ],
+  "router_aliases": {
+    "router-spark": {
+      "follows_active_spark": true,
+      "vision_timeout_cap_s": 120,
+      "thinking_loop_guard": true
+    },
+    "router-spark-fast": {
+      "follows_active_spark": true,
+      "reasoning_effort": "none",
+      "enable_thinking": false
+    },
+    "router-spark-background": {
+      "follows_active_spark": true,
+      "priority": "background"
+    }
+  },
+  "verified_e2e_summary": {
+    "doctor_checks": "9/9 PASS",
+    "service_watchdog": "8/8 HEALTHY",
+    "router_spark_fast_http": 200,
+    "router_spark_2turn_tool_http": 200,
+    "router_spark_vision_png_http": 200
+  }
+}
