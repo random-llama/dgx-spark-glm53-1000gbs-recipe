@@ -67,7 +67,7 @@ ARGS=(
   --recipe-url "$RECIPE_URL"
   --engine "other"
   --engine-version "TensorFold 1.3.0 (81de26f6 + 1104 + Patch 0017)"
-  --quant "EXL3-4bpw (HEAD=q4, DENSE=q4, CoalMax)"
+  --quant "EXL3-4bpw-M1e"
   --cooling "${COOLING:-stock chassis air}"
   --cable "${CABLE:-200GbE QSFP112 ConnectX-7 RoCE v2 DAC}"
   --hardware-class "${HARDWARE_CLASS:-spark-2x}"
