@@ -26,6 +26,24 @@ Two ready-to-run drafter profiles are included:
 | **`Tool-Eval Hard` (`no_think` / `think`)** | `89.0 / 89.0` | **`91.0 / 91.0`** | **`+2.0 / +2.0 pts`** |
 | **Errors / Kernel Xids / Validation** | `0 / 0 / 31 of 32` | **`0 / 0 / 32 of 32 PASS (Harness-valid)`** | **Certified** |
 
+## SparkDash Quality Benchmark (Dec 11, 2026, `M1e` Overdrive Default Profile)
+
+- **Overall:** **`97.7%`** (`95% CI 96.8-98.5`, mean of category %, default profile)
+- **Harness:** [`MiaAI-Lab/sparkDash`](https://github.com/MiaAI-Lab/sparkDash), engine `tensorfold 1.3.0`, prompt logprobs yes (`K <= 20`), `temp 0`, `seed fixed`, `suite v2`, `scoring v4`, `concurrency 4`
+- **Scope:** `6` categories, `1,238` items, completed in `3h 35m` (`215m 34s`)
+- **Profile:** `profiles/glm53-dflash2-max.env` (`M1e` Overdrive: `HEAD=q4`, `DENSE=q4`, Patch `0017` `CoalMax`)
+
+| Category | Score | `95% CI` | Correct / Scored | Detail |
+|---|---:|---:|---:|---|
+| **QA** | **`95.3%`** | `90.7-97.7` | `143/150` | |
+| **Reasoning** | **`100.0%`** | `98.1-100.0` | `200/200` | mean `280` tok, `0` hit `max_tokens` |
+| **Arithmetic chain** | **`97.0%`** | `93.6-98.6` | `194/200` | steps `2954/3000` = `98.5%`, mean `816` tok, `0` hit `max_tokens` |
+| **State tracking** | **`98.5%`** | `95.6-99.5` | `191/194` | people `964/970` = `99.4%`, coverage `97.0%`, budgeted `95.5%`, mean `4,289` tok, `6` hit `max_tokens` |
+| **GSM8K (Platinum)** | **`99.5%`** | `97.0-99.9` | `187/188` | mean `236` tok, `0` hit `max_tokens` |
+| **MMLU-Pro** | **`95.9%`** | `92.5-97.9` | `213/222` | coverage `74.0%`, budgeted `71.0%`, mean `2,212` tok, `78` hit `max_tokens` |
+
+> **Truncation caveat:** On **State tracking** (`6` replies) and **MMLU-Pro** (`78` replies), replies that hit `max_tokens` before answering are left out of the finished-reply score above. **Coverage** is the share of items that finished, and the **budgeted** rate counts every truncated reply as failed: `95.5%` for State tracking and `71.0%` for MMLU-Pro. The `1,238` items run are the scored replies plus these `84` truncated replies (`150 + 200 + 200 + 194 + 188 + 222 + 6 + 78`).
+
 ## Measured Lab Performance (`2x DGX Spark GB10`, 1M Context, Vision ON, `0` Xids)
 
 | Profile | `code200` | `prose200` | `prose512` | `raft` | `json384` | `c1_prose_think` | `C4` agg | `C8` agg | Cold Prefill (90K) | Suite D | Tool-Eval Hard |
