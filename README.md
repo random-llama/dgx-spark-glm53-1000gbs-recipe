@@ -9,22 +9,22 @@ Two ready-to-run drafter profiles are included:
 1. **`profiles/glm53-dflash2-max.env` (Flagship Overdrive, Non-Commercial Research):** Uses optional `incoai/GLM-5.3-Flash-DFlash2` (`CC BY-NC-ND 4.0`, fetched directly by user from Hugging Face).
 2. **`profiles/glm53-mtp-mit-clean.env` (Commercial-Clean MIT/Apache-2.0):** Uses only the base checkpoint's built-in Layer-45 `MTP` drafter (`DRAFTER=mtp`).
 
-## ReceiptBench Certified (`32/32` Checks PASS, `level: valid`, `0` Xids)
+## ReceiptBench Certified (`32/32` Checks PASS, `Harness-valid`, `0` Xids)
 
-- **Live ReceiptBench Submission:** [PR #10](https://huggingface.co/datasets/receiptbench/results/discussions/10) | [Track / Status](https://receiptbench.dev/submit?pr=10#status) | [Receipt Page](https://receiptbench.dev/run/9fe85262-59df-46a5-9b2b-5add31f5bcd7)
-- **Run ID:** `9fe85262-59df-46a5-9b2b-5add31f5bcd7` (Spec v0.1, `submitter: randomllama`, signed & validated `32/32`)
+- **Live ReceiptBench Receipt:** https://receiptbench.dev/run/9c1dc13a-1b2a-4392-b653-34fd852b9cdf ([PR #11](https://huggingface.co/datasets/receiptbench/results/discussions/11))
+- **Run ID:** `9c1dc13a-1b2a-4392-b653-34fd852b9cdf` (Spec v0.1, `submitter: randomllama`, `quant: EXL3-4bpw-M1e`, signed & published `32/32`)
 - **Model:** `Mia-AiLab/GLM-5.3-Flash-EXL3-4bpw-TensorFold@76c0b5173166` + `incoai/GLM-5.3-Flash-DFlash2@bf582e4eacc1`
 - **Profile:** `profiles/glm53-dflash2-max.env` (`M1e` Overdrive: `HEAD=q4`, `DENSE=q4`, Patch `0017` `CoalMax`)
 
 | ReceiptBench Certified Metric (`result.json`) | Run 1 (`bf16/q8` baseline) | **Certified Run 2 (`M1e` Overdrive)** | Gain |
 |---|---:|---:|---:|
-| **`c1_draftable_toks`** *(decode med: `77.84`)* | `31.83 tok/s` | **`69.82 tok/s`** | **`+119.4%` (2.19x)** |
-| **`c1_adversarial_toks`** *(decode med: `46.17`)* | `16.64 tok/s` | **`45.18 tok/s`** | **`+171.5%` (2.72x)** |
-| **`c4_agg_toks`** *(decode med: `31.93`)* | `65.04 tok/s` | **`98.72 tok/s`** | **`+51.8%`** |
-| **`c8_agg_toks`** *(decode med: `17.86`)* | `86.56 tok/s` | **`120.36 tok/s`** | **`+39.0%`** |
-| **`ttft_ms_p50`** | `353.0 ms` | **`310.0 ms`** | **`-12.2%` faster** |
+| **`c1_draftable_toks`** *(decode med: `79.24`)* | `31.83 tok/s` | **`69.67 tok/s`** | **`+118.9%` (2.19x)** |
+| **`c1_adversarial_toks`** *(decode med: `45.93`)* | `16.64 tok/s` | **`45.02 tok/s`** | **`+170.6%` (2.71x)** |
+| **`c4_agg_toks`** *(decode med: `30.61`)* | `65.04 tok/s` | **`94.86 tok/s`** | **`+45.8%`** |
+| **`c8_agg_toks`** *(decode med: `19.19`)* | `86.56 tok/s` | **`120.32 tok/s`** | **`+39.0%`** |
+| **`ttft_ms_p50`** | `353.0 ms` | **`309.0 ms`** | **`-12.5%` faster** |
 | **`Tool-Eval Hard` (`no_think` / `think`)** | `89.0 / 89.0` | **`91.0 / 91.0`** | **`+2.0 / +2.0 pts`** |
-| **Errors / Kernel Xids / Validation** | `0 / 0 / 31 of 32` | **`0 / 0 / 32 of 32 PASS (valid)`** | **Certified** |
+| **Errors / Kernel Xids / Validation** | `0 / 0 / 31 of 32` | **`0 / 0 / 32 of 32 PASS (Harness-valid)`** | **Certified** |
 
 ## Measured Lab Performance (`2x DGX Spark GB10`, 1M Context, Vision ON, `0` Xids)
 
