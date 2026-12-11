@@ -70,5 +70,19 @@ PROFILE=profiles/glm53-dflash2-max.env bash scripts/03_deploy_port8898.sh
 python3 scripts/04_verify_endpoint.py --base-url http://127.0.0.1:8898/v1 --model GLM-5.3-Flash --label verify --out verify.json
 ```
 
+## Multi-Session / Heavy Agent Load Tuning (Optional)
+The certified ReceiptBench profile (`profiles/glm53-dflash2-max.env`) uses `KV_SHARD=0` and `PROMPT_CACHE_GIB=6` for peak single-run decode. When serving 5+ simultaneous long-context agent sessions (32K–135K prompts each), a 6 GiB prompt cache can evict active sessions and trigger cold re-prefill stalls. For heavy multi-session production workloads, set:
+
+```bash
+export KV_SHARD=1                # Shard FP8 KV across both Sparks (1.54M KV tokens in 5.55 GiB/rank, keeps 1M ctx)
+export CACHE_FIRST=1
+export PROMPT_CACHE_GIB=16       # 2.7x larger hot GPU prompt cache (~10+ concurrent agent sessions)
+export MEMORY_RESERVE_GIB=8.0    # Extra OS headroom on rank 0 to avoid swap pressure
+export PREFILL_SHARE=0.50        # Give active decoders equal GPU time beside cold prefills
+export PREFILL_BUDGET=2048       # Half-sized prefill chunks to cut decode tail latency
+```
+
+*(Note: TensorFold's disk `--learn-conversations` (`LEARN_GIB`) does not support GLM on CUDA; allocate headroom to `PROMPT_CACHE_GIB` in unified GPU RAM instead.)*
+
 ## Multi-Engine RAM Switching
-On 2x 128 GiB DGX Sparks, only one TP2/DP2 model can occupy unified RAM at a time. See `scripts/switch_cluster_ram.sh` for a reference zero-disk-loss switcher (`docker stop` / mutual-exclusion launch) across co-located engines, and `integrations/llama-router-4way-spark.example.json` for sanitized 4-way routing metadata.
+On 2x 128 GiB DGX Sparks, only one TP2/DP2 model can occupy unified RAM at a time. See `scripts/switch_cluster_ram.sh` for a reference zero-disk-loss switcher (`docker stop` / mutual-exclusion launch) across co-located engines, and `integrations/llama-router-4way-spark.example.json` for sanitized multi-engine routing metadata.
