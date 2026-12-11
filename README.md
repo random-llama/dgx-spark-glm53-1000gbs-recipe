@@ -9,7 +9,23 @@ Two ready-to-run drafter profiles are included:
 1. **`profiles/glm53-dflash2-max.env` (Flagship Overdrive, Non-Commercial Research):** Uses optional `incoai/GLM-5.3-Flash-DFlash2` (`CC BY-NC-ND 4.0`, fetched directly by user from Hugging Face).
 2. **`profiles/glm53-mtp-mit-clean.env` (Commercial-Clean MIT/Apache-2.0):** Uses only the base checkpoint's built-in Layer-45 `MTP` drafter (`DRAFTER=mtp`).
 
-## Measured Performance (`2x DGX Spark GB10`, 1M Context, Vision ON, `0` Xids)
+## ReceiptBench Certified (`32/32` Checks PASS, `level: valid`, `0` Xids)
+
+- **Run ID:** `8971ba19-8a82-4ede-a684-df137154fe66` (Spec v0.1, `receiptbench.dev` Certified bundle signed & validated)
+- **Model:** `Mia-AiLab/GLM-5.3-Flash-EXL3-4bpw-TensorFold@76c0b5173166` + `incoai/GLM-5.3-Flash-DFlash2@bf582e4eacc1`
+- **Profile:** `profiles/glm53-dflash2-max.env` (`M1e` Overdrive: `HEAD=q4`, `DENSE=q4`, Patch `0017` `CoalMax`)
+
+| ReceiptBench Certified Metric (`result.json`) | Run 1 (`bf16/q8` baseline) | **Certified Run 2 (`M1e` Overdrive)** | Gain |
+|---|---:|---:|---:|
+| **`c1_draftable_toks`** *(decode med: `77.07`)* | `31.83 tok/s` | **`69.64 tok/s`** | **`+118.8%` (2.19x)** |
+| **`c1_adversarial_toks`** *(decode med: `46.45`)* | `16.64 tok/s` | **`45.56 tok/s`** | **`+173.8%` (2.74x)** |
+| **`c4_agg_toks`** | `65.04 tok/s` | **`95.48 tok/s`** | **`+46.8%`** |
+| **`c8_agg_toks`** | `86.56 tok/s` | **`113.84 tok/s`** | **`+31.5%`** |
+| **`ttft_ms_p50`** | `353.0 ms` | **`309.0 ms`** | **`-12.5%` faster** |
+| **`Tool-Eval Hard` (`no_think` / `think`)** | `89.0 / 89.0` | **`91.0 / 90.0`** | **`+2.0 / +1.0 pts`** |
+| **Errors / Kernel Xids / Validation** | `0 / 0 / 31 of 32` | **`0 / 0 / 32 of 32 PASS (valid)`** | **Certified** |
+
+## Measured Lab Performance (`2x DGX Spark GB10`, 1M Context, Vision ON, `0` Xids)
 
 | Profile | `code200` | `prose200` | `prose512` | `raft` | `json384` | `c1_prose_think` | `C4` agg | `C8` agg | Cold Prefill (90K) | Suite D | Tool-Eval Hard |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
