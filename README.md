@@ -44,6 +44,18 @@ Two ready-to-run drafter profiles are included:
 
 > **Truncation caveat:** On **State tracking** (`6` replies) and **MMLU-Pro** (`78` replies), replies that hit `max_tokens` before answering are left out of the finished-reply score above. **Coverage** is the share of items that finished, and the **budgeted** rate counts every truncated reply as failed: `95.5%` for State tracking and `71.0%` for MMLU-Pro. The `1,238` items run are the scored replies plus these `84` truncated replies (`150 + 200 + 200 + 194 + 188 + 222 + 6 + 78`).
 
+## SparkModelBench Submission (`Enntity/sparkmodelbench`)
+
+- **Pull Request:** https://github.com/Enntity/sparkmodelbench/pull/80 (slug: `glm-beastllama-m1e-overdrive-tp2`, all 7 lanes, `0` errors, `0` Xids, `0` RoCE hangs)
+- **SparkIndex Highlights:** **`81.1`** overall (**`12.0/12.0` #1 Decode pillar** and **`8.0/8.0` #1 Concurrency pillar** across all `GLM-5.3-Flash` entries)
+- **Decode (`15/15` gates PASS):** Code **`89.0 tok/s`** · Prose **`49.8 tok/s`** · Structured **`118.7 tok/s`**
+- **Concurrency:** C1 **`70.2`** · C2 **`98.1`** · C4 **`122.1`** · C8 **`145.1 tok/s`** agg
+- **RigMark Quality:** **`11/12`** (`security-boundary`, `statement-redact`, `go-worker-pool` all PASS; sole miss was `gofmt: false` on `go-transfer-ledger` while all functional tests passed)
+- **2-Hop Needles (16K–128K):** **`24/24` (`100.0%`)**
+- **Distribution Fidelity:** Supported across all `51,248` tokens (`1.07923` overall NLL · `1.55500` short · `0.71039` 32K · `0` non-finite)
+- **Staggered C4:** **`74.55s`** median wall · **`1.79–1.84s`** max visible stall gap (`3/3` full streams)
+- **Cold Prefill (8K → 256K):** `1,423` → `1,471` → `1,478` → `1,434` → `1,409 tok/s`
+
 ## Measured Lab Performance (`2x DGX Spark GB10`, 1M Context, Vision ON, `0` Xids)
 
 | Profile | `code200` | `prose200` | `prose512` | `raft` | `json384` | `c1_prose_think` | `C4` agg | `C8` agg | Cold Prefill (90K) | Suite D | Tool-Eval Hard |
