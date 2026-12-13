@@ -9,6 +9,20 @@ Two ready-to-run drafter profiles are included:
 1. **`profiles/glm53-dflash2-max.env` (Flagship Overdrive, Non-Commercial Research):** Uses optional `incoai/GLM-5.3-Flash-DFlash2` (`CC BY-NC-ND 4.0`, fetched directly by user from Hugging Face).
 2. **`profiles/glm53-mtp-mit-clean.env` (Commercial-Clean MIT/Apache-2.0):** Uses only the base checkpoint's built-in Layer-45 `MTP` drafter (`DRAFTER=mtp`).
 
+## v1.1.0 Update — `M2 Overdrive` (`HEAD=q8`, `DENSE=q8`, `PREFILL_SHARE=0.90`, `16 GiB` Cache)
+
+`v1.1.0` upgrades the default profile to **`profiles/glm53-m2-default.env`** (with `profiles/glm53-m2-strict-bf16head.env` alongside), replacing `M1e`'s `q4` dense/head with `q8` (`-0.02151` nats lower NLL, matching `bf16` head within `0.00003` nats) while cutting Staggered C4 wall time by `4.7 s` and keeping `15/15` RigMark gates, `24/24` needles, and `11/12` Quality (`go-transfer-ledger` fixed `False -> True`):
+
+| Metric (`2x DGX Spark`, `1M` Context, `0` Xids, `0` Skipped SSE) | `v1.0.0` (`M1e`, `q4` head/dense) | **`v1.1.0` (`M2 Overdrive`, `q8` head/dense)** | Delta |
+|---|---:|---:|---:|
+| **SparkModelBench Overall NLL (`51,248` tokens)** | `1.07923` | **`1.05772`** *(bf16 head ref: `1.05769`)* | **`-0.02151` nats** |
+| **RigMark Gates / Quality / 2-Hop Needles** | `15/15` / `11/12` / `24/24` | **`15/15` / `11/12` (`go-transfer-ledger` PASS) / `24/24`** | **Fixed** |
+| **Staggered C4 (`4x16K`, `PREFILL_SHARE=0.90`)** | `74.55 s` | **`69.85 s`** | **`-4.70 s` faster** |
+| **47K Warm Prefix Replay (`16 GiB` Cache, `CACHE_FIRST=1`)** | `32.19 s` cold | **`261.1 ms` warm** (`47,104` cached tok) | **`123x` speedup** |
+| **Local ReceiptBench v0.3.0 (`36/36 PASS`, `calibrated`)** | — | **`C1 50.2` / `C4 74.3` / `TTFT 306 ms` / `Tool-Eval 89.0`** | **`32K` warm `1,158 ms` (`18.1x`)** |
+
+*(Note: Upstream `TensorFold 1.3.0 / 1104` leaves `TF_GLM_W8A8` unimplemented, so cold EXL3 4-bit prefill stays at native `~1,440–1,465 tok/s`.)*
+
 ## ReceiptBench Certified (`32/32` Checks PASS, `Harness-valid`, `0` Xids)
 
 - **Live ReceiptBench Receipt:** https://receiptbench.dev/run/9c1dc13a-1b2a-4392-b653-34fd852b9cdf ([PR #11](https://huggingface.co/datasets/receiptbench/results/discussions/11))
